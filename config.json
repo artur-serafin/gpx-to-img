@@ -1,0 +1,40 @@
+{
+  "tile_server_url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  "user_agent": "GPXRouteMapper/1.0 (local personal script)",
+  "request_delay_sec": 0.15,
+  "cache_dir": "tile_cache",
+  "cache_ttl_days": 100,
+
+  "default_zoom": 15,
+  "padding_px": 220,
+  "max_image_size_px": 6000,
+  "antialias_scale": 3,
+  "output_format": "jpg",
+  "jpg_quality": 90,
+
+  "route_color": "#E52421",
+  "route_width": 4,
+  "route_outline_color": "#FFFFFF",
+  "route_outline_width": 2,
+
+  "default_arrow_size": 18,
+  "arrows_per_km": 1.0,
+  "junction_arrow_offset_m": 50.0,
+  "near_miss_threshold_m": 38.0,
+  "arrow_color": "#B81414",
+  "arrow_outline_color": "#FFFFFF",
+
+  "km_marker_interval_km": 1.0,
+  "km_marker_radius": 12,
+  "km_marker_bg": "#FFFFFF",
+  "km_marker_border": "#E52421",
+  "km_marker_border_width": 2.5,
+  "km_marker_text": "#1A1A1A",
+  "km_font_size": 12,
+
+  "start_finish_merge_px": 55,
+  "start_bg": "#15803D",
+  "finish_bg": "#111827",
+  "start_finish_merged_bg": "#1E293B",
+  "badge_font_size": 13
+}
