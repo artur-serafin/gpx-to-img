@@ -568,7 +568,6 @@ def main() -> None:
     cfg = load_config(args.config)
     zoom = args.zoom if args.zoom is not None else int(cfg.get("default_zoom", 15))
     arrow_size = args.arrow_size if args.arrow_size is not None else int(cfg.get("default_arrow_size", 18))
-    #padding = int(cfg.get("padding_px", 120))
     padding = args.padding if args.padding is not None else int(cfg.get("padding_px", 120))
     max_size = int(cfg.get("max_image_size_px", 6000))
 

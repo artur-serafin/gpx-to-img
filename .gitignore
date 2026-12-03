@@ -1,1 +1,17 @@
 
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Downloaded OpenStreetMap tiles
+tile_cache/
+
+# Generated maps
+*.jpg
+*.jpeg
+*.png
+
+# GPX input files
+*.gpx
