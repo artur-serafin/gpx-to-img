@@ -5,13 +5,23 @@ import os
 import time
 import xml.etree.ElementTree as ET
 from io import BytesIO
-from typing import List, Tuple, Dict, Any
+from typing import List, Tuple, Dict, Any, Optional
 
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
 TILE_SIZE = 256
 EARTH_RADIUS_M = 6378137.0
+
+
+class ImageSizeLimitError(ValueError):
+    def __init__(self, width: int, height: int, max_size: int, zoom: int, best_zoom: int):
+        self.width = width
+        self.height = height
+        self.max_size = max_size
+        self.zoom = zoom
+        self.best_zoom = best_zoom
+        super().__init__("The generated image exceeds the configured size limit.")
 
 
 def load_config(config_path: str) -> Dict[str, Any]:
@@ -555,23 +565,22 @@ def render_overlay(
     return overlay
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Generator mapy trasy GPX na bazie OpenStreetMap.")
-    parser.add_argument("--gpx", required=True, help="Ścieżka do pliku GPX")
-    parser.add_argument("--zoom", type=int, default=None, help="Poziom przybliżenia mapy (np. 14, 15)")
-    parser.add_argument("--padding", type=int, default=None, help="Padding od brzegu mapy w px (z config.json)")
-    parser.add_argument("--arrow-size", type=int, default=None, help="Rozmiar strzałek kierunku w px")
-    parser.add_argument("--output", default=None, help="Nazwa pliku wyjściowego (.jpg lub .png)")
-    parser.add_argument("--config", default="config.json", help="Ścieżka do pliku konfiguracyjnego JSON")
-    args = parser.parse_args()
-
-    cfg = load_config(args.config)
-    zoom = args.zoom if args.zoom is not None else int(cfg.get("default_zoom", 15))
-    arrow_size = args.arrow_size if args.arrow_size is not None else int(cfg.get("default_arrow_size", 18))
-    padding = args.padding if args.padding is not None else int(cfg.get("padding_px", 120))
+def generate_map(
+    gpx_path: str,
+    cfg: Dict[str, Any],
+    output_path: str,
+    zoom_override: Optional[int] = None,
+    padding_override: Optional[int] = None,
+    arrow_size_override: Optional[int] = None,
+) -> str:
+    zoom = zoom_override if zoom_override is not None else int(cfg.get("default_zoom", 15))
+    arrow_size = (
+        arrow_size_override if arrow_size_override is not None else int(cfg.get("default_arrow_size", 18))
+    )
+    padding = padding_override if padding_override is not None else int(cfg.get("padding_px", 120))
     max_size = int(cfg.get("max_image_size_px", 6000))
 
-    points = parse_gpx(args.gpx)
+    points = parse_gpx(gpx_path)
     cum_dist, local_m = build_route_metrics(points)
     total_dist_m = cum_dist[-1]
     print(f"Wczytano trasę: {len(points)} punktów, całkowity dystans: {total_dist_m / 1000.0:.2f} km")
@@ -585,8 +594,7 @@ def main() -> None:
             f"OSTRZEŻENIE: Wyliczony rozmiar obrazu ({width}x{height} px) przekracza dopuszczalny limit "
             f"{max_size}x{max_size} px dla zoom={zoom}."
         )
-        print(f"Obraz nie został wygenerowany. Użyj parametru: --zoom {best_zoom}")
-        return
+        raise ImageSizeLimitError(width, height, max_size, zoom, best_zoom)
 
     km_step_m = float(cfg.get("km_marker_interval_km", 1.0)) * 1000.0
     km_distances: List[Tuple[float, str]] = []
@@ -633,21 +641,48 @@ def main() -> None:
 
     final_img = Image.alpha_composite(base_map, overlay)
 
+    if output_path.lower().endswith((".jpg", ".jpeg")):
+        jpg_quality = int(cfg.get("jpg_quality", 90))
+        final_img = final_img.convert("RGB")
+        final_img.save(output_path, "JPEG", quality=jpg_quality, optimize=True)
+    else:
+        final_img.save(output_path, "PNG")
+
+    print(f"Zapisano gotową mapę: {output_path}")
+    return output_path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generator mapy trasy GPX na bazie OpenStreetMap.")
+    parser.add_argument("--gpx", required=True, help="Ścieżka do pliku GPX")
+    parser.add_argument("--zoom", type=int, default=None, help="Poziom przybliżenia mapy (np. 14, 15)")
+    parser.add_argument("--padding", type=int, default=None, help="Padding od brzegu mapy w px (z config.json)")
+    parser.add_argument("--arrow-size", type=int, default=None, help="Rozmiar strzałek kierunku w px")
+    parser.add_argument("--output", default=None, help="Nazwa pliku wyjściowego (.jpg lub .png)")
+    parser.add_argument("--config", default="config.json", help="Ścieżka do pliku konfiguracyjnego JSON")
+    args = parser.parse_args()
+
+    cfg = load_config(args.config)
     if args.output:
-        out_path = args.output
+        output_path = args.output
     else:
         base_name = os.path.splitext(os.path.basename(args.gpx))[0]
         default_ext = cfg.get("output_format", "jpg").lower().lstrip(".")
-        out_path = f"{base_name}.{default_ext}"
+        output_path = f"{base_name}.{default_ext}"
 
-    if out_path.lower().endswith((".jpg", ".jpeg")):
-        jpg_quality = int(cfg.get("jpg_quality", 90))
-        final_img = final_img.convert("RGB")
-        final_img.save(out_path, "JPEG", quality=jpg_quality, optimize=True)
-    else:
-        final_img.save(out_path, "PNG")
-
-    print(f"Zapisano gotową mapę: {out_path}")
+    try:
+        generate_map(
+            gpx_path=args.gpx,
+            cfg=cfg,
+            output_path=output_path,
+            zoom_override=args.zoom,
+            padding_override=args.padding,
+            arrow_size_override=args.arrow_size,
+        )
+    except ImageSizeLimitError as error:
+        print(
+            f"Obraz nie został wygenerowany. Użyj parametru: --zoom {error.best_zoom}"
+        )
 
 
 if __name__ == "__main__":

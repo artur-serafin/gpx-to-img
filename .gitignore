@@ -4,11 +4,15 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+build/
+dist/
+*.spec
 
 # Downloaded OpenStreetMap tiles
 tile_cache/
 
 # Generated maps
+output/
 *.jpg
 *.jpeg
 *.png

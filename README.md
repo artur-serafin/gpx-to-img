@@ -1,11 +1,41 @@
 # GPX to mapa
 
-Narzędzie wiersza poleceń w Pythonie, które:
+Narzędzie w Pythonie, które:
 
 - wczytuje trasę z punktów `trkpt` lub `rtept` w pliku GPX,
 - pobiera i składa kafelki OpenStreetMap,
 - rysuje trasę, oznaczenia kilometra, strzałki kierunku oraz punkty startu i mety,
 - zapisuje wynik jako JPEG lub PNG.
+
+## Aplikacja okienkowa
+
+Anglojęzyczny interfejs uruchomisz bezpośrednio w Pythonie:
+
+```powershell
+python map_generator_gui.py
+```
+
+Wybierz plik GPX, ustaw miejsce zapisu i kliknij **Generate map**. Domyślne
+ustawienia są zapisywane w `config.json` obok aplikacji. Najczęściej używane
+opcje są widoczne od razu; pozostałe znajdują się w **Advanced settings**.
+
+## Budowanie aplikacji Windows
+
+Do jednorazowego przygotowania folderu aplikacji z plikiem EXE zainstaluj
+zależności budowania i uruchom skrypt:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+powershell -ExecutionPolicy Bypass -File .\build_windows.ps1
+```
+
+Gotowy folder znajduje się w `dist/GPXRouteMapper/`. Zawiera `GPXRouteMapper.exe`,
+zewnętrzny `config.json` oraz foldery `output/` i `tile_cache/`. Cały folder
+można przenieść lub spakować; Python nie jest potrzebny do uruchamiania gotowej
+aplikacji. Kod generatora jest dołączony do EXE, natomiast ustawienia pozostają
+edytowalne w pliku JSON. Skrypt tworzy też archiwum `dist/GPXRouteMapper.zip`,
+które zawiera kompletny folder aplikacji.
 
 ## Wymagania
 
@@ -64,8 +94,11 @@ python map_generator.py --help
 ```text
 gpx-to-img/
 ├── map_generator.py       # logika aplikacji i wejście CLI
+├── map_generator_gui.py   # anglojęzyczny interfejs okienkowy
 ├── config.json            # domyślna konfiguracja mapy
 ├── requirements.txt       # zależności Python
+├── requirements-build.txt # zależności do budowania aplikacji Windows
+├── build_windows.ps1      # skrypt budujący folder aplikacji i archiwum ZIP
 ├── README.md              # podstawowy przewodnik
 └── docs/
     ├── CONFIGURATION.md   # opis konfiguracji

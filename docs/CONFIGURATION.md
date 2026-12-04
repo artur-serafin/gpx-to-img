@@ -2,6 +2,12 @@
 
 Domyślne ustawienia znajdują się w `config.json`. Alternatywny plik JSON można wskazać parametrem `--config`.
 
+Interfejs okienkowy pokazuje wszystkie ustawienia z tego pliku: najczęściej
+używane opcje są w sekcji **Basic settings**, a pozostałe w **Advanced
+settings**. Przycisk **Save defaults** zapisuje zmiany do `config.json`.
+W gotowej aplikacji EXE plik ten znajduje się obok programu, dzięki czemu
+ustawienia pozostają edytowalne bez przebudowywania aplikacji.
+
 ## Serwer map i pamięć podręczna
 
 | Klucz | Znaczenie |

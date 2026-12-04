@@ -22,6 +22,26 @@ Do sprawdzenia interfejsu bez przetwarzania danych:
 python map_generator.py --help
 ```
 
+GUI można uruchomić bezpośrednio z Pythona:
+
+```powershell
+python map_generator_gui.py
+```
+
+## Budowanie aplikacji Windows
+
+Zainstaluj zależności budowania i uruchom skrypt PyInstaller:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+powershell -ExecutionPolicy Bypass -File .\build_windows.ps1
+```
+
+Folder `dist/GPXRouteMapper/` zawiera EXE oraz wymagane pliki aplikacji. Plik
+`config.json` pozostaje obok EXE i przechowuje ustawienia interfejsu. Foldery
+`output/` i `tile_cache/` są tworzone w folderze aplikacji.
+
 ## Walidacja kodu
 
 Prosty test składni wykonywany bez dodatkowych narzędzi:
